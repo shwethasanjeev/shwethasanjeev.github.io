@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found">
+  <div class="lost">
+    <h1>It was on the desk a minute ago</h1>
+    <p>This page doesn't exist, or it's under a pile of something. <a href="/">Back to the desk</a></p>
+  </div>
+</Base>
+
+<style>
+  .lost {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(2rem, 10vh, 7rem) var(--gutter);
+  }
+
+  h1 {
+    max-width: 14ch;
+  }
+
+  p {
+    max-width: 40ch;
+  }
+</style>

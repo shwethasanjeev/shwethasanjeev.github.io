@@ -1,0 +1,264 @@
+---
+// The drawings. Each one "wakes up" when its .item is hovered, focused or has .awake.
+import { laptopLine, type ObjectName } from '../data/site';
+
+interface Props {
+  name: ObjectName;
+}
+
+const { name } = Astro.props;
+---
+
+{
+  name === 'laptop' && (
+    <svg class="drawing laptop" viewBox="0 0 320 208" aria-hidden="true">
+      <rect class="paper" x="46" y="4" width="228" height="156" rx="12" />
+      <rect class="lit screen" x="60" y="18" width="200" height="128" rx="4" />
+      <text class="typed" x="74" y="50" data-line={laptopLine}>{laptopLine}</text>
+      <path class="paper" d="M44 160h232l34 38q4 8-6 8H16q-10 0-6-8z" />
+      <path d="M62 174h196M52 187h60M144 187h124" />
+    </svg>
+  )
+}
+{
+  name === 'camera' && (
+    <svg class="drawing camera" viewBox="0 0 180 132" aria-hidden="true">
+      <g class="flash">
+        <path d="M146 14V-14M164 20l18-20M172 38l28-8M128 20l-16-22" />
+      </g>
+      <rect class="paper shutter" x="24" y="20" width="28" height="16" rx="4" />
+      <path class="paper" d="M60 32l10-18h38l10 18" />
+      <rect class="paper" x="4" y="30" width="172" height="100" rx="14" />
+      <rect class="lit" x="132" y="42" width="30" height="16" rx="3" />
+      <circle class="paper" cx="88" cy="82" r="36" />
+      <circle class="iris" cx="88" cy="82" r="20" />
+      <path d="M18 52h22" />
+    </svg>
+  )
+}
+{
+  name === 'sketchbook' && (
+    <svg class="drawing sketchbook" viewBox="0 0 190 160" aria-hidden="true">
+      <rect class="paper" x="24" y="6" width="160" height="152" rx="6" />
+      <circle class="lit always" cx="126" cy="58" r="24" />
+      <path d="M44 128q24-44 46-14t38-8 36 22" />
+      <g class="page">
+        <rect class="paper" x="24" y="6" width="160" height="152" rx="6" />
+        <path d="M70 108c-22-30 12-62 36-42s-8 52-22 34 18-40 46-28 12 48-14 46" />
+      </g>
+      <path d="M14 28h20M14 54h20M14 80h20M14 106h20M14 132h20" />
+    </svg>
+  )
+}
+{
+  name === 'oven' && (
+    <svg class="drawing oven" viewBox="0 0 240 184" aria-hidden="true">
+      <text class="ding" x="196" y="-4">ding!</text>
+      <path d="M30 168v14M210 168v14" />
+      <rect class="paper" x="4" y="10" width="232" height="160" rx="14" />
+      <rect class="lit" x="22" y="44" width="144" height="108" rx="8" />
+      <path d="M36 28h116M22 132h144" />
+      <path class="paper loaf" d="M56 130v-20q-12-4-8-18 4-12 18-12h56q14 0 18 12 4 14-8 18v20z" />
+      <circle class="paper" cx="200" cy="54" r="15" />
+      <path d="M200 54V43" />
+      <circle class="paper" cx="200" cy="112" r="21" />
+      <path class="hand" d="M200 112V97" />
+    </svg>
+  )
+}
+{
+  name === 'mug' && (
+    <svg class="drawing mug" viewBox="0 0 110 132" aria-hidden="true">
+      <path class="puddle" d="M-130 132H8q4 12-8 12-8 0-10 10-3 12-12 0-2-8-14-8-10 0-10 16-1 16-11 0 0-14-14-14-9 0-11 8-4 8-12 0-3-10-20-10-30 0-20-14z" />
+      <path class="steam" d="M32 26q-8-8 0-14t0-12M56 26q-8-8 0-14t0-12" />
+      <g class="cup">
+        <path d="M76 58h8q20 0 20 20t-20 20h-8" />
+        <path class="paper" d="M10 42h68v62q0 26-26 26H36q-26 0-26-26z" />
+      </g>
+    </svg>
+  )
+}
+
+<style is:global>
+  .drawing {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .drawing .paper {
+    fill: var(--paper);
+  }
+
+  .drawing .lit {
+    fill: var(--wall);
+    transition: fill 0.15s;
+  }
+
+  .drawing .lit.always,
+  :is(.item:hover, .item:focus-visible, .awake) .lit {
+    fill: var(--light);
+  }
+
+  .drawing text {
+    fill: var(--ink);
+    stroke: none;
+  }
+
+  /* Laptop */
+  .typed {
+    font: 600 17px ui-monospace, Menlo, Consolas, monospace;
+    opacity: 0;
+  }
+
+  :is(.item:hover, .item:focus-visible, .awake) .typed {
+    opacity: 1;
+  }
+
+  /* Camera */
+  .flash {
+    stroke: var(--ink);
+    opacity: 0;
+    transform-origin: 146px 36px;
+  }
+
+  .iris {
+    fill: var(--ink);
+    transform-origin: 88px 82px;
+    transition: transform 0.15s;
+  }
+
+  .shutter {
+    transition: transform 0.1s;
+  }
+
+  :is(.item:hover, .item:focus-visible, .awake) .flash {
+    opacity: 1;
+    animation: flash 0.35s ease-out;
+  }
+
+  :is(.item:hover, .item:focus-visible, .awake) .iris {
+    transform: scale(0.45);
+  }
+
+  :is(.item:hover, .item:focus-visible, .awake) .shutter {
+    transform: translateY(6px);
+  }
+
+  @keyframes flash {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+  }
+
+  /* Sketchbook */
+  .page {
+    transform-origin: 24px 82px;
+    transition: transform 0.4s ease-in-out;
+  }
+
+  :is(.item:hover, .item:focus-visible, .awake) .page {
+    transform: scaleX(-0.26) skewY(7deg);
+  }
+
+  /* Oven */
+  .loaf {
+    transform-origin: 94px 130px;
+    transform: scaleY(0.72);
+    transition: transform 0.5s ease-out;
+  }
+
+  .hand {
+    transform-origin: 200px 112px;
+    transform: rotate(-120deg);
+    transition: transform 0.4s ease-in;
+  }
+
+  .ding {
+    font-size: 24px;
+    font-weight: 700;
+    text-anchor: middle;
+    opacity: 0;
+    transform-origin: 196px -4px;
+  }
+
+  :is(.item:hover, .item:focus-visible, .awake) .loaf {
+    transform: none;
+  }
+
+  :is(.item:hover, .item:focus-visible, .awake) .hand {
+    transform: none;
+  }
+
+  :is(.item:hover, .item:focus-visible, .awake) .ding {
+    opacity: 1;
+    animation: ding 0.35s 0.3s backwards;
+  }
+
+  @keyframes ding {
+    0% {
+      opacity: 0;
+      transform: rotate(0);
+    }
+    30% {
+      opacity: 1;
+      transform: rotate(-10deg);
+    }
+    65% {
+      transform: rotate(8deg);
+    }
+  }
+
+  /* Mug */
+  .cup {
+    transform-origin: 14px 130px;
+    transition: transform 0.35s cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+
+  .steam {
+    transition: opacity 0.2s;
+  }
+
+  .puddle {
+    fill: var(--ink);
+    stroke: none;
+    transform-origin: 20px 132px;
+    transform: scale(0);
+  }
+
+  .wobble .cup {
+    animation: wobble 0.5s;
+  }
+
+  .spilled .cup {
+    transform: rotate(-90deg);
+  }
+
+  .spilled .steam {
+    opacity: 0;
+  }
+
+  .spilled .puddle {
+    transform: none;
+    transition: transform 0.5s 0.3s ease-out;
+  }
+
+  @keyframes wobble {
+    25% {
+      transform: rotate(-9deg);
+    }
+    50% {
+      transform: rotate(6deg) translateX(1px);
+    }
+    75% {
+      transform: rotate(-4deg);
+    }
+  }
+</style>
