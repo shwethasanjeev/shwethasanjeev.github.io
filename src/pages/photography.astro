@@ -4,14 +4,15 @@ import DeskObject from '../components/DeskObject.astro';
 import Gallery from '../components/Gallery.astro';
 import { sections } from '../data/site';
 
-const { label, heading, message, object } = sections.find(({ slug }) => slug === 'photography')!;
+const { label, message, object } = sections.find(({ slug }) => slug === 'photography')!;
 ---
 
-<Base title={label} description={`${heading}. ${message}`}>
+<Base title={label} description={`${label}. ${message}`}>
   <div class="page">
     <div class="intro">
       <div>
-        <h1>{heading}</h1>
+        {/* Not shown, but screen readers and search engines need a page heading. */}
+        <h1 class="unseen">{label}</h1>
         <p>{message}</p>
       </div>
       <div class="awake"><DeskObject name={object} /></div>
@@ -34,13 +35,17 @@ const { label, heading, message, object } = sections.find(({ slug }) => slug ===
     margin-bottom: 3rem;
   }
 
-  h1 {
-    max-width: 12ch;
+  .unseen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   p {
     max-width: 34ch;
-    margin-top: 1.25rem;
   }
 
   .awake {
