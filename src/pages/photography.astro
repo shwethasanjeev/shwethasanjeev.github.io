@@ -2,21 +2,16 @@
 import Base from '../layouts/Base.astro';
 import DeskObject from '../components/DeskObject.astro';
 import Gallery from '../components/Gallery.astro';
-import { sections } from '../data/site';
+import { sections, site } from '../data/site';
 
-const { label, message, object } = sections.find(({ slug }) => slug === 'photography')!;
+const { label, object } = sections.find(({ slug }) => slug === 'photography')!;
 ---
 
-<Base title={label} description={`${label}. ${message}`}>
+<Base title={label} description={`Photography by ${site.name}.`}>
   <div class="page">
-    <div class="intro">
-      <div>
-        {/* Not shown, but screen readers and search engines need a page heading. */}
-        <h1 class="unseen">{label}</h1>
-        <p>{message}</p>
-      </div>
-      <div class="awake"><DeskObject name={object} /></div>
-    </div>
+    {/* Not shown, but screen readers and search engines need a page heading. */}
+    <h1 class="unseen">{label}</h1>
+    <div class="awake"><DeskObject name={object} /></div>
     <Gallery />
     <a class="back" href="/">Back to the desk</a>
   </div>
@@ -25,14 +20,6 @@ const { label, message, object } = sections.find(({ slug }) => slug === 'photogr
 <style>
   .page {
     padding: 2.5rem var(--gutter) 4rem;
-  }
-
-  .intro {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 2rem;
-    margin-bottom: 3rem;
   }
 
   .unseen {
@@ -44,14 +31,9 @@ const { label, message, object } = sections.find(({ slug }) => slug === 'photogr
     white-space: nowrap;
   }
 
-  p {
-    max-width: 34ch;
-  }
-
   .awake {
-    flex: none;
     width: clamp(9rem, 16vw, 13rem);
-    margin-right: 1rem;
+    margin: 0 1rem 3rem auto;
   }
 
   .back {
@@ -64,11 +46,7 @@ const { label, message, object } = sections.find(({ slug }) => slug === 'photogr
 
   @media (max-width: 46rem) {
     .page {
-      padding-top: 1.5rem;
-    }
-
-    .intro {
-      margin-bottom: 2rem;
+      padding-top: 1rem;
     }
 
     .awake {

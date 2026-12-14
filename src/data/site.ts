@@ -35,7 +35,6 @@ export const sections = [
     slug: 'photography',
     object: 'camera',
     label: 'Photography',
-    message: 'Fresh out of the darkroom. Pick one to see it bigger.',
   },
   {
     slug: 'art',
