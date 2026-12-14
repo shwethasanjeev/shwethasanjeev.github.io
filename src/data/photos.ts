@@ -13,11 +13,9 @@ export const photos: Photo[] = [
   {
     file: 'dscf0960.jpg',
     alt: 'A huge tree with golden yellow leaves spreads over a sunlit park lawn, with two people lounging on the grass far below it.',
-    caption: 'Autumn, showing off.',
   },
   {
     file: 'img-1046.jpg',
     alt: 'Bright orange clouds over a dark city skyline and river, seen through a window with streaks of reflected light.',
-    caption: 'The sky did all the work.',
   },
 ];
