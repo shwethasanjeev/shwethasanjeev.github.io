@@ -1,0 +1,209 @@
+---
+import DeskObject from './DeskObject.astro';
+import { mug, sections } from '../data/site';
+
+const [projects, photography, art, kitchen] = sections;
+// Left to right on the desk. The mug sits dangerously close to the laptop.
+const links = [projects, null, art, photography, kitchen];
+---
+
+<section class="desk" aria-label="The desk">
+  <div class="objects">
+    {
+      links.map((section) =>
+        section ? (
+          <a class={`item on-${section.object}`} href={`/${section.slug}/`}>
+            <DeskObject name={section.object} />
+            <span class="label">{section.label}</span>
+          </a>
+        ) : (
+          <button
+            class="item on-mug"
+            type="button"
+            aria-label={`Coffee mug. ${mug.label}`}
+            data-mug={JSON.stringify(mug)}
+          >
+            <DeskObject name="mug" />
+            <span class="label">{mug.label}</span>
+          </button>
+        ),
+      )
+    }
+  </div>
+  <p class="note" role="status"></p>
+</section>
+
+<style>
+  .desk {
+    --front: 8.5rem;
+    margin-top: auto;
+    padding: 3rem var(--gutter) 0;
+    background: linear-gradient(
+      to top,
+      var(--desk) calc(var(--front) - 4px),
+      var(--ink) 0 var(--front),
+      transparent 0
+    );
+  }
+
+  .objects {
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(1.25rem, 3.4vw, 3.5rem);
+    max-width: 78rem;
+    margin: 0 auto;
+  }
+
+  .item {
+    flex: var(--size) 1 0;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .on-laptop { --size: 320; }
+  .on-mug { --size: 96; }
+  .on-sketchbook { --size: 180; }
+  .on-camera { --size: 176; }
+  .on-oven { --size: 244; }
+
+  .label {
+    display: block;
+    height: 4.5rem;
+    padding-top: 1.25rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  a.item:hover .label {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  .on-mug .label {
+    position: relative;
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .note {
+    height: 4rem;
+    padding-top: 0.75rem;
+    text-align: center;
+  }
+
+  @media (max-width: 46rem) {
+    .desk {
+      padding: 2rem 0 0;
+      background: none;
+    }
+
+    .objects {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      align-items: end;
+    }
+
+    .item .label {
+      height: 5rem;
+      padding-top: 0.75rem;
+      border-top: 4px solid var(--ink);
+      background: var(--desk);
+    }
+
+    .item :global(.drawing) {
+      width: calc(var(--size) * 0.72px);
+      max-width: 84%;
+      margin: 2.25rem auto 0;
+      position: relative; /* keeps the coffee puddle in front of the desk */
+      z-index: 1;
+    }
+
+    .on-laptop {
+      grid-column: 1 / -1;
+    }
+
+    .on-laptop :global(.drawing) {
+      width: 17rem;
+    }
+
+    .note {
+      background: var(--desk);
+      padding-inline: var(--gutter);
+    }
+
+    /* Keep the mug's comments in view, wherever the desk is scrolled to. */
+    .note:not(:empty) {
+      position: sticky;
+      bottom: 0;
+      z-index: 2;
+    }
+  }
+</style>
+
+<script>
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Laptop: type the line out each time it wakes.
+  const laptop = document.querySelector<HTMLElement>('.on-laptop');
+  const typed = laptop?.querySelector<SVGTextElement>('.typed');
+  if (laptop && typed) {
+    const line = typed.dataset.line ?? '';
+    let timer = 0;
+    const type = () => {
+      if (calm.matches) return;
+      clearInterval(timer);
+      let n = 0;
+      typed.textContent = '_';
+      timer = window.setInterval(() => {
+        n += 1;
+        typed.textContent = line.slice(0, n) + (n < line.length ? '_' : '');
+        if (n >= line.length) clearInterval(timer);
+      }, 45);
+    };
+    laptop.addEventListener('pointerenter', type);
+    laptop.addEventListener('focus', () => laptop.matches(':focus-visible') && type());
+  }
+
+  // Touch screens have no hover, so let the object react before the page changes.
+  const links = document.querySelectorAll<HTMLAnchorElement>('a.item');
+  links.forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const touch = (event as PointerEvent).pointerType === 'touch';
+      if (!touch || calm.matches) return;
+      event.preventDefault();
+      link.classList.add('awake');
+      setTimeout(() => location.assign(link.href), 650);
+    });
+  });
+  addEventListener('pageshow', () => links.forEach((link) => link.classList.remove('awake')));
+
+  // Mug: each poke wobbles, the last one spills, the next one mops up.
+  const cup = document.querySelector<HTMLButtonElement>('[data-mug]');
+  const note = document.querySelector<HTMLElement>('.note');
+  if (cup && note) {
+    const { pokes, mopped } = JSON.parse(cup.dataset.mug!) as { pokes: string[]; mopped: string };
+    let count = 0;
+    cup.addEventListener('click', () => {
+      cup.classList.remove('wobble');
+      if (count === pokes.length) {
+        cup.classList.remove('spilled');
+        note.textContent = mopped;
+        count = 0;
+        return;
+      }
+      note.textContent = pokes[count];
+      count += 1;
+      void cup.offsetWidth; // restart the wobble animation
+      cup.classList.add(count === pokes.length ? 'spilled' : 'wobble');
+    });
+  }
+</script>

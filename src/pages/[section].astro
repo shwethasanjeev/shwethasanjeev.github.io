@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import DeskObject from '../components/DeskObject.astro';
+import { sections } from '../data/site';
+
+export function getStaticPaths() {
+  // Photography has its own page. The rest are waiting for content.
+  return sections
+    .filter(({ slug }) => slug !== 'photography')
+    .map((section) => ({ params: { section: section.slug }, props: section }));
+}
+
+const { label, heading, message, object } = Astro.props;
+---
+
+<Base title={label} description={`${heading}. ${message}`}>
+  <div class="section">
+    <div>
+      <h1>{heading}</h1>
+      <p>{message}</p>
+      <a href="/">Back to the desk</a>
+    </div>
+    <div class="awake"><DeskObject name={object} /></div>
+  </div>
+</Base>
+
+<style>
+  .section {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    gap: 4rem;
+    padding: 3rem var(--gutter) 5rem;
+  }
+
+  h1 {
+    max-width: 12ch;
+  }
+
+  p {
+    max-width: 34ch;
+    margin: 1.5rem 0;
+  }
+
+  a {
+    font-weight: 600;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  .awake {
+    width: min(100%, 26rem);
+    justify-self: center;
+  }
+
+  @media (max-width: 46rem) {
+    .section {
+      grid-template-columns: 1fr;
+      align-content: start;
+      padding-top: 1.5rem;
+    }
+
+    .awake {
+      width: min(80%, 18rem);
+    }
+  }
+</style>

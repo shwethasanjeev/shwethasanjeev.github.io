@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import DeskObject from '../components/DeskObject.astro';
+import Gallery from '../components/Gallery.astro';
+import { sections, site } from '../data/site';
+
+const { label, object } = sections.find(({ slug }) => slug === 'photography')!;
+---
+
+<Base title={label} description={`Photography by ${site.name}.`}>
+  <div class="page">
+    {/* Not shown, but screen readers and search engines need a page heading. */}
+    <h1 class="unseen">{label}</h1>
+    <div class="awake"><DeskObject name={object} /></div>
+    <Gallery />
+    <a class="back" href="/">Back to the desk</a>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding: 2.5rem var(--gutter) 4rem;
+  }
+
+  .unseen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .awake {
+    width: clamp(9rem, 16vw, 13rem);
+    margin: 0 1rem 3rem auto;
+  }
+
+  .back {
+    display: inline-block;
+    margin-top: 3rem;
+    font-weight: 600;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  @media (max-width: 46rem) {
+    .page {
+      padding-top: 1rem;
+    }
+
+    .awake {
+      display: none;
+    }
+  }
+</style>

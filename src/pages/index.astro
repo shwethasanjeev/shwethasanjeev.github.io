@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Desk from '../components/Desk.astro';
+import { site } from '../data/site';
+---
+
+<Base>
+  <div class="intro">
+    <h1>{site.headline}</h1>
+    <p>{site.hint}</p>
+  </div>
+  <Desk />
+</Base>
+
+<style>
+  .intro {
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 6vh, 4.5rem) var(--gutter) 0;
+  }
+
+  h1 {
+    max-width: 13ch;
+  }
+
+  p {
+    max-width: 36ch;
+  }
+</style>
