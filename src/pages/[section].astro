@@ -4,7 +4,10 @@ import DeskObject from '../components/DeskObject.astro';
 import { sections } from '../data/site';
 
 export function getStaticPaths() {
-  return sections.map((section) => ({ params: { section: section.slug }, props: section }));
+  // Photography has its own page. The rest are waiting for content.
+  return sections
+    .filter(({ slug }) => slug !== 'photography')
+    .map((section) => ({ params: { section: section.slug }, props: section }));
 }
 
 const { label, heading, message, object } = Astro.props;

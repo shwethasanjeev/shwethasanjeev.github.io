@@ -36,7 +36,7 @@ export const sections = [
     object: 'camera',
     label: 'Photography',
     heading: 'Light, caught in the act',
-    message: 'The photos are still in the darkroom. They will develop soon.',
+    message: 'Fresh out of the darkroom. Pick one to see it bigger.',
   },
   {
     slug: 'art',

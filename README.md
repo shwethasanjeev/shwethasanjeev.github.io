@@ -20,6 +20,12 @@ Then open http://localhost:4321.
 - **Desk layout:** `src/components/Desk.astro`
 - **Colours:** the top of `src/styles/global.css`
 
+## Add photos
+
+1. Copy photos into `pictures/`. Git ignores this folder, so originals are never uploaded.
+2. Run `npm run photos`. It saves web-sized copies in `src/assets/photos/` with location and camera data removed. HEIC files need a Mac.
+3. List the new files in `src/data/photos.ts`, with a description and an optional caption.
+
 ## Publish it
 
 Changes are made on `feature/dev` and merged into `main` by pull request. Every push to `main` builds and publishes the site.

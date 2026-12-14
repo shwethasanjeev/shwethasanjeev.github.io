@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import DeskObject from '../components/DeskObject.astro';
+import Gallery from '../components/Gallery.astro';
+import { sections } from '../data/site';
+
+const { label, heading, message, object } = sections.find(({ slug }) => slug === 'photography')!;
+---
+
+<Base title={label} description={`${heading}. ${message}`}>
+  <div class="page">
+    <div class="intro">
+      <div>
+        <h1>{heading}</h1>
+        <p>{message}</p>
+      </div>
+      <div class="awake"><DeskObject name={object} /></div>
+    </div>
+    <Gallery />
+    <a class="back" href="/">Back to the desk</a>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding: 2.5rem var(--gutter) 4rem;
+  }
+
+  .intro {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  h1 {
+    max-width: 12ch;
+  }
+
+  p {
+    max-width: 34ch;
+    margin-top: 1.25rem;
+  }
+
+  .awake {
+    flex: none;
+    width: clamp(9rem, 16vw, 13rem);
+    margin-right: 1rem;
+  }
+
+  .back {
+    display: inline-block;
+    margin-top: 3rem;
+    font-weight: 600;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  @media (max-width: 46rem) {
+    .page {
+      padding-top: 1.5rem;
+    }
+
+    .intro {
+      margin-bottom: 2rem;
+    }
+
+    .awake {
+      display: none;
+    }
+  }
+</style>

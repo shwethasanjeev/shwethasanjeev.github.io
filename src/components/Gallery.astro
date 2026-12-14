@@ -1,0 +1,255 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage, Image } from 'astro:assets';
+import { photos } from '../data/photos';
+
+const files = import.meta.glob<ImageMetadata>('../assets/photos/*.jpg', {
+  eager: true,
+  import: 'default',
+});
+
+const items = await Promise.all(
+  photos.map(async (photo) => {
+    const src = files[`../assets/photos/${photo.file}`];
+    if (!src) {
+      throw new Error(`"${photo.file}" is in src/data/photos.ts but not in src/assets/photos. Run "npm run photos".`);
+    }
+    const full = await getImage({ src, format: 'webp' });
+    return { ...photo, src, full: full.src, ratio: src.width / src.height };
+  }),
+);
+---
+
+<ul class="gallery">
+  {
+    items.map(({ src, full, alt, caption, ratio }, index) => (
+      <li style={`--ratio: ${ratio.toFixed(4)}`}>
+        <figure>
+          {/* Without JavaScript this simply opens the photo. */}
+          <a
+            href={full}
+            data-photo
+            data-width={src.width}
+            data-height={src.height}
+            data-caption={caption}
+          >
+            <Image
+              src={src}
+              alt={alt}
+              widths={[480, 800, 1200, src.width]}
+              sizes="(max-width: 46rem) 100vw, 50vw"
+              loading={index < 2 ? 'eager' : 'lazy'}
+            />
+          </a>
+          {caption && <figcaption>{caption}</figcaption>}
+        </figure>
+      </li>
+    ))
+  }
+</ul>
+
+<dialog class="viewer" aria-label="Photo viewer">
+  <div class="stage"></div>
+  <div class="bar">
+    <p aria-live="polite"><span class="count"></span> <span class="caption"></span></p>
+    <div class="controls">
+      <button type="button" data-step="-1">Previous</button>
+      <button type="button" data-step="1">Next</button>
+      <button type="button" data-close>Close</button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  /* Rows of equal height, with every photo in its own shape. */
+  .gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem clamp(1rem, 2.5vw, 2rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    flex: var(--ratio) 1 calc(var(--ratio) * 24rem);
+    max-width: calc(var(--ratio) * 52rem);
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  a {
+    display: block;
+    cursor: zoom-in;
+  }
+
+  a :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    padding-top: 0.75rem;
+  }
+
+  .viewer {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: #0e1324;
+    color: var(--paper);
+  }
+
+  .viewer[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .viewer :focus-visible {
+    outline-color: var(--light);
+  }
+
+  .stage {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    padding: clamp(0.75rem, 2.5vh, 1.75rem) clamp(0.75rem, 2.5vw, 1.75rem) 0;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .stage :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    animation: develop 0.35s ease-out;
+  }
+
+  @keyframes develop {
+    from {
+      opacity: 0;
+      filter: brightness(1.8);
+    }
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding: 0.75rem var(--gutter) 1rem;
+  }
+
+  .count {
+    margin-right: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .controls {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  button {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  button:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  button[hidden] {
+    display: none;
+  }
+
+  :global(body:has(.viewer[open])) {
+    overflow: hidden;
+  }
+
+  @media (max-width: 46rem) {
+    li {
+      flex-basis: 100%;
+      max-width: none;
+    }
+  }
+</style>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-photo]')];
+  const viewer = document.querySelector<HTMLDialogElement>('.viewer')!;
+  const stage = viewer.querySelector<HTMLElement>('.stage')!;
+  const count = viewer.querySelector<HTMLElement>('.count')!;
+  const caption = viewer.querySelector<HTMLElement>('.caption')!;
+  const steps = viewer.querySelectorAll<HTMLButtonElement>('[data-step]');
+  let current = 0;
+
+  const show = (index: number) => {
+    current = (index + links.length) % links.length;
+    const link = links[current];
+    const photo = new Image(Number(link.dataset.width), Number(link.dataset.height));
+    photo.alt = link.querySelector('img')?.alt ?? '';
+    photo.draggable = false;
+    photo.src = link.href;
+    stage.replaceChildren(photo);
+    count.textContent = `${current + 1} of ${links.length}`;
+    caption.textContent = link.dataset.caption ?? '';
+  };
+
+  links.forEach((link, index) => {
+    link.addEventListener('click', (event) => {
+      // Leave "open in new tab" and friends alone.
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      show(index);
+      viewer.showModal();
+    });
+  });
+
+  steps.forEach((button) => {
+    button.hidden = links.length < 2;
+    button.addEventListener('click', () => show(current + Number(button.dataset.step)));
+  });
+
+  viewer.querySelector('[data-close]')!.addEventListener('click', () => viewer.close());
+  stage.addEventListener('click', (event) => event.target === stage && viewer.close());
+  viewer.addEventListener('close', () => {
+    stage.replaceChildren();
+    links[current].focus();
+  });
+
+  viewer.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') show(current - 1);
+    if (event.key === 'ArrowRight') show(current + 1);
+  });
+
+  // Swipe with one finger. Two fingers are left for zooming.
+  let startX: number | null = null;
+  let startY = 0;
+  stage.addEventListener('touchstart', (event) => {
+    const single = event.touches.length === 1 && (visualViewport?.scale ?? 1) === 1;
+    startX = single ? event.touches[0].clientX : null;
+    startY = event.touches[0].clientY;
+  }, { passive: true });
+  stage.addEventListener('touchend', (event) => {
+    if (startX === null) return;
+    const x = event.changedTouches[0].clientX - startX;
+    const y = event.changedTouches[0].clientY - startY;
+    startX = null;
+    if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y)) show(current + (x < 0 ? 1 : -1));
+  });
+</script>
